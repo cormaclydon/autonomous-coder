@@ -1,0 +1,286 @@
+# Autonomous Coder Configuration File
+# Copy this file to config.yaml and fill in your settings
+
+# GitHub API Settings
+github:
+  token: "YOUR_GITHUB_TOKEN_HERE"  # Get from https://github.com/settings/tokens
+  rate_limit:
+    max_requests_per_hour: 4000
+    priority:
+      pr_submissions: 1  # Highest priority
+      issue_fetching: 2
+      metadata: 3
+
+# Issue Discovery Settings
+issue_discovery:
+  # Repository targeting
+  repositories:
+    star_range:
+      min: 500
+      max: 100000  # Popular repos (typer 16k, pydantic 20k, rich 49k)
+    labels:
+      - "good first issue"
+      - "bug"
+      - "help wanted"
+      - "documentation"
+
+    # Prioritized repositories by month
+    month_1:
+      - "Textualize/rich"
+      - "tiangolo/typer"
+      - "pydantic/pydantic"
+    month_2:
+      - "langchain-ai/langchain"
+      - "PrefectHQ/prefect"
+      - "tiangolo/fastapi"
+    month_3_plus:
+      - "deepset-ai/haystack"
+      - "jxnl/instructor"
+      - "neuml/txtai"
+
+  # Complexity scoring
+  complexity:
+    weights:
+      lines_changed: 0.4
+      files_affected: 0.3
+      test_requirements: 20
+      clarity_score: 0.3
+
+    tiers:
+      tier_1:
+        max_score: 30
+        description: "Single file, <50 lines, clear fix"
+      tier_2:
+        max_score: 60
+        description: "Multiple files, <200 lines, moderate complexity"
+      tier_3:
+        max_score: 100
+        description: "Complex, full codebase understanding needed"
+
+  # Priority scoring
+  priority:
+    weights:
+      repo_stars: 0.3
+      commit_activity: 0.2
+      issue_clarity: 0.3
+      maintainer_responsiveness: 0.2
+
+  # Polling
+  poll_interval_hours: 6
+  queue_size: 20
+
+# Context Extraction Settings
+context_extraction:
+  # Token limits
+  tier_1_max_tokens: 8000
+  tier_2_max_tokens: 12000
+  tier_3_max_tokens: 16000
+
+  # Repository handling
+  selective_scrape_tiers: [1, 2]
+  full_clone_tiers: [3]
+
+  # Vector embeddings (for Tier 3)
+  embedding:
+    model: "microsoft/codebert-base"
+    dimension: 768
+    top_k_results: 10
+
+  # Storage
+  repos_path: "data/repos"
+  embeddings_path: "data/embeddings"
+
+# Solution Generation Settings
+solution_generation:
+  # Ollama configuration (local LLM deployment)
+  ollama:
+    base_url: "http://localhost:11434"
+    timeout: 300  # seconds - Increase for larger models
+    stream: false  # Set to true for streaming responses
+
+  # Tier-based model selection
+  # Uses different models based on issue complexity
+  models:
+    tier_1:  # Simple bugs, documentation, typos
+      primary: "qwen2.5-coder:7b"  # 4.7GB - Fast, efficient
+      fallback: "codegemma:7b"     # 5GB - Backup option
+    tier_2:  # Medium complexity, logic bugs, refactoring
+      primary: "qwen2.5-coder:7b"  # 4.7GB - Faster, fewer errors
+      fallback: "qwen2.5-coder:14b" # Fallback to larger model
+    tier_3:  # Complex issues, algorithms, architecture
+      primary: "deepseek-coder-v2:16b"  # 10GB - Most powerful
+      fallback: "qwen2.5-coder:14b"     # Fallback to medium model
+
+  # Generation parameters
+  generation:
+    temperature: 0.2  # Low for more deterministic code
+    top_p: 0.9
+    top_k: 40
+    repeat_penalty: 1.1
+    max_tokens: 2048  # Maximum tokens to generate
+    stop:  # Stop sequences
+      - "\n\n\n"
+      - "```\n\n"
+
+  # Refinement - tier-based attempts for complex issues
+  max_refinement_attempts: 10  # Default max attempts
+  refinement_attempts_by_tier:
+    tier_1: 5   # Simple issues - 5 attempts
+    tier_2: 10  # Medium complexity - 10 attempts
+    tier_3: 15  # Complex issues - 15 attempts
+
+  # Legacy paths (kept for backward compatibility with training data)
+  checkpoints_path: "data/models/checkpoints"
+
+# Validation Settings
+validation:
+  # Static analysis tools
+  static_analysis:
+    black:
+      enabled: true
+      auto_fix: true
+      max_line_length: 100
+
+    flake8:
+      enabled: true
+      max_line_length: 100
+
+    pylint:
+      enabled: true
+      min_score: 7.0
+
+    mypy:
+      enabled: true
+      check_if_types_exist: true
+
+    bandit:
+      enabled: true
+
+  # Docker test environment
+  docker:
+    enabled: false  # Enable to run tests in Docker
+    base_image: "python:3.11-slim"
+    timeout_seconds: 300
+
+  # Confidence thresholds
+  confidence:
+    tier_1_threshold: 0.75
+    tier_2_threshold: 0.80
+    tier_3_threshold: 0.80
+
+# Learning Pipeline Settings
+learning:
+  # Storage
+  training_data_path: "data/training_data"
+  checkpoints_path: "data/models/checkpoints"
+  max_checkpoints: 100
+
+  # Retraining schedule
+  schedule:
+    enabled: true
+    time: "02:00"  # 2 AM
+    min_new_examples: 5
+
+  # Training parameters
+  training:
+    num_epochs: 1
+    batch_size: 4
+    learning_rate: 0.0002
+    warmup_steps: 10
+    fp16: true
+
+  # Dataset balancing
+  balance_ratio: 0.7  # 70% successes, 30% failures
+
+  # Datasets for initial fine-tuning
+  initial_datasets:
+    the_stack:
+      enabled: true
+      subset: "python"
+      url: "https://huggingface.co/datasets/bigcode/the-stack"
+    code_search_net:
+      enabled: true
+      subset: "python"
+      url: "https://huggingface.co/datasets/code_search_net"
+
+# PR Submission Settings
+pr_submission:
+  # GitHub credentials
+  git_name: "Your Name"
+  git_email: "your.email@example.com"
+
+  # Branch naming
+  branch_prefix: "autonomous-fix-issue-"
+
+  # Signatures
+  commit_signature: |
+    Generated by Autonomous Coder
+
+  pr_signature: |
+    ---
+    *Generated by [Autonomous Coder](https://github.com/cormaclydon/autonomous-coder)*
+
+  # Human-in-the-loop
+  human_review:
+    enabled: true  # Set to false for auto-submission
+    review_queue_path: "/tmp/pr_review_queue.html"
+
+  # Auto-submission criteria
+  auto_submit:
+    enabled: false  # Enable for automated PR submission
+    requirements:
+      min_confidence: 0.85
+      max_complexity_tier: 1
+      max_attempts: 1
+      max_lines_changed: 50
+      all_tests_pass: true
+      all_static_checks_pass: true
+
+# Storage Settings (Hybrid Database)
+storage:
+  # SQLite database for structured queries
+  database_path: "data/cxllm.db"
+
+  # ChromaDB for vector/semantic search
+  chroma_persist_directory: "data/chroma_db"
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"  # 80MB, fast
+
+  # Collection settings
+  collection_name: "cxllm_attempts"
+  distance_metric: "cosine"
+
+# Retrieval Settings (Advanced RAG Pipeline)
+retrieval:
+  # Dense vector model (for semantic search)
+  dense_model: "sentence-transformers/all-MiniLM-L6-v2"  # 80MB, fast
+
+  # Cross-encoder model (for re-ranking)
+  cross_encoder_model: "cross-encoder/ms-marco-MiniLM-L-6-v2"  # 80MB, accurate
+
+  # Chunking parameters
+  chunk_size: 512
+  chunk_overlap: 50
+
+  # Retrieval parameters
+  top_k: 10  # Initial retrieval count
+  rerank_top_k: 5  # Final re-ranked results
+  min_similarity: 0.5  # Minimum similarity threshold
+
+# Logging Settings
+logging:
+  level: "INFO"
+  daily_reports_path: "logs/daily_reports"
+  system_logs_path: "logs/system_logs"
+  metrics_db: "logs/metrics.db"
+
+# System Settings
+system:
+  # Runtime
+  autonomous_duration_hours: 8
+  concurrent_issues: 5
+
+  # Performance
+  expected_token_speed: 12  # tokens/second
+
+  # Monitoring
+  health_check_interval: 300  # seconds

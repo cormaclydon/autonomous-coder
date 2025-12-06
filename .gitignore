@@ -1,0 +1,95 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment Variables
+.env
+.env.local
+
+# Data and Models (too large for git)
+data/
+logs/
+*.log
+
+# Model Files (very large)
+*.bin
+*.safetensors
+*.gguf
+*.pt
+*.pth
+
+# Training Data
+data/training_data/
+data/repos/
+data/embeddings/
+data/models/
+
+# Temporary Files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Documentation builds
+docs/_build/
+
+# Project Specific - Secrets & API Keys
+config/config.yaml  # Contains GitHub API tokens - DO NOT COMMIT
+data/issue_queue.json
+data/pr_review_queue.json
+/24tb_drive/
+
+# Tests - Not included in open source release
+tests/
+test_*.py
+*_test.py
+
+# Docker
+*.dockerfile
+docker-compose.override.yml

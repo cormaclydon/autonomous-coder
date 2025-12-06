@@ -1,0 +1,63 @@
+# Core Dependencies
+python>=3.11
+
+# GitHub API
+PyGithub>=2.1.1
+requests>=2.31.0
+
+# Vector Database & Embeddings
+chromadb>=0.4.18  # Persistent vector store
+sentence-transformers>=2.2.2  # For embeddings and cross-encoders
+rank-bm25>=0.2.2  # BM25 sparse search
+
+# Code Analysis & Formatting
+black>=23.11.0
+flake8>=6.1.0
+pylint>=3.0.2
+mypy>=1.7.1
+bandit>=1.7.5
+
+# Testing
+pytest>=7.4.3
+pytest-cov>=4.1.0
+
+# Docker
+docker>=6.1.3
+
+# Configuration
+pyyaml>=6.0.1
+python-dotenv>=1.0.0
+
+# Data Processing
+pandas>=2.1.3
+numpy>=1.26.2
+
+# Database
+sqlalchemy>=2.0.23
+
+# Scheduling
+schedule>=1.2.0
+APScheduler>=3.10.4
+
+# Utilities
+tqdm>=4.66.1
+rich>=13.7.0
+loguru>=0.7.2
+pydantic>=2.5.0
+
+# HTML Parsing (for GitHub issue scraping)
+beautifulsoup4>=4.12.2
+lxml>=4.9.3
+
+# CLI
+click>=8.1.7
+typer>=0.9.0
+
+# System Monitoring
+psutil>=5.9.6
+
+# Development Dependencies
+pytest-asyncio>=0.21.1
+pytest-mock>=3.12.0
+pytest-timeout>=2.2.0
+coverage>=7.3.2
